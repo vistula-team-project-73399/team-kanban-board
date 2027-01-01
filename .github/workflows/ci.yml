@@ -15,4 +15,4 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - run: ./mvnw test -Dtest=TaskModelTest
+      - run: ./mvnw -B verify
