@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Kanban</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f5f7; display: flex; justify-content: center; padding-top: 80px; }
+        .card { background: white; padding: 24px; border-radius: 8px; width: 320px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        input { width: 100%; padding: 8px; margin: 6px 0 12px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #0052cc; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .msg { font-size: 13px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>Sign In</h2>
+    <p class="msg" style="color: green;" th:if="${param.registered}">Account created! You can log in now.</p>
+    <p class="msg" style="color: red;" th:if="${param.error}">Invalid username or password.</p>
+    <p class="msg" style="color: gray;" th:if="${param.logout}">You have been logged out.</p>
+    <form th:action="@{/login}" method="post">
+        <label>Username</label>
+        <input type="text" name="username" required>
+        <label>Password</label>
+        <input type="password" name="password" required>
+        <button type="submit">Login</button>
+    </form>
+    <p style="font-size: 13px; text-align: center;">No account? <a th:href="@{/register}">Register</a></p>
+</div>
+</body>
+</html>

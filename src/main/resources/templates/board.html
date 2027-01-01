@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${project.name} + ' - Board'"></title>
+    <style>
+        body { font-family: sans-serif; background: #f4f5f7; margin: 0; padding: 20px; }
+        .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .stats { background: white; padding: 10px 16px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
+        .stats span { margin-right: 18px; }
+        .new-task { background: white; padding: 12px; border-radius: 6px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+        .new-task input, .new-task select { padding: 6px; }
+        .board { display: flex; gap: 16px; align-items: flex-start; }
+        .column { background: #ebecf0; padding: 12px; border-radius: 8px; flex: 1; min-height: 300px; }
+        .task { background: white; padding: 10px; border-radius: 6px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .task a { text-decoration: none; color: #172b4d; font-weight: bold; }
+        .meta { font-size: 12px; color: #666; margin: 6px 0; }
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        button { padding: 4px 8px; font-size: 12px; border: none; border-radius: 4px; cursor: pointer; background: #0052cc; color: white; }
+        button.del { background: #de350b; }
+    </style>
+</head>
+<body>
+<div class="top">
+    <div>
+        <a th:href="@{/projects}">&larr; All Boards</a>
+        <h2 th:text="${project.name}" style="margin: 6px 0;"></h2>
+    </div>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="del">Logout</button>
+    </form>
+</div>
+
+<div class="stats">
+    <span th:text="'TO DO: ' + ${stats.get('TODO')}"></span>
+    <span th:text="'IN PROGRESS: ' + ${stats.get('IN_PROGRESS')}"></span>
+    <span th:text="'DONE: ' + ${stats.get('DONE')}"></span>
+    <span style="color: #de350b; font-weight: bold;" th:text="'Overdue: ' + ${overdueCount}"></span>
+</div>
+
+<form class="new-task" th:action="@{/projects/{id}/tasks(id=${project.id})}" method="post">
+    <input type="text" name="title" placeholder="Task title" required>
+    <input type="text" name="description" placeholder="Description">
+    <select name="priority">
+        <option value="LOW">LOW</option>
+        <option value="MEDIUM" selected>MEDIUM</option>
+        <option value="HIGH">HIGH</option>
+    </select>
+    <input type="date" name="dueDate">
+    <select name="assigneeId">
+        <option value="">Unassigned</option>
+        <option th:each="u : ${users}" th:value="${u.id}" th:text="${u.username}"></option>
+    </select>
+    <button type="submit">Add Task</button>
+</form>
+
+<div class="board">
+    <div class="column">
+        <h3>TO DO</h3>
+        <div class="task" th:each="t : ${todoTasks}">
+            <a th:href="@{/projects/{pid}/tasks/{tid}(pid=${project.id},tid=${t.id})}" th:text="${t.title}"></a>
+            <div class="meta">
+                <span th:text="${t.priority}"></span>
+                <span th:if="${t.dueDate != null}" th:text="' | Due: ' + ${t.dueDate}"></span>
+                <span th:if="${t.assignee != null}" th:text="' | ' + ${t.assignee.username}"></span>
+            </div>
+            <div class="actions">
+                <form th:action="@{/projects/{pid}/tasks/{tid}/status(pid=${project.id},tid=${t.id})}" method="post">
+                    <input type="hidden" name="status" value="IN_PROGRESS">
+                    <button type="submit">&rarr; In Progress</button>
+                </form>
+                <form th:action="@{/projects/{pid}/tasks/{tid}/delete(pid=${project.id},tid=${t.id})}" method="post">
+                    <button type="submit" class="del">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="column">
+        <h3>IN PROGRESS</h3>
+        <div class="task" th:each="t : ${inProgressTasks}">
+            <a th:href="@{/projects/{pid}/tasks/{tid}(pid=${project.id},tid=${t.id})}" th:text="${t.title}"></a>
+            <div class="meta">
+                <span th:text="${t.priority}"></span>
+                <span th:if="${t.dueDate != null}" th:text="' | Due: ' + ${t.dueDate}"></span>
+                <span th:if="${t.assignee != null}" th:text="' | ' + ${t.assignee.username}"></span>
+            </div>
+            <div class="actions">
+                <form th:action="@{/projects/{pid}/tasks/{tid}/status(pid=${project.id},tid=${t.id})}" method="post">
+                    <input type="hidden" name="status" value="TODO">
+                    <button type="submit">&larr; To Do</button>
+                </form>
+                <form th:action="@{/projects/{pid}/tasks/{tid}/status(pid=${project.id},tid=${t.id})}" method="post">
+                    <input type="hidden" name="status" value="DONE">
+                    <button type="submit">&rarr; Done</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="column">
+        <h3>DONE</h3>
+        <div class="task" th:each="t : ${doneTasks}">
+            <a th:href="@{/projects/{pid}/tasks/{tid}(pid=${project.id},tid=${t.id})}" th:text="${t.title}"></a>
+            <div class="meta">
+                <span th:text="${t.priority}"></span>
+                <span th:if="${t.dueDate != null}" th:text="' | Due: ' + ${t.dueDate}"></span>
+                <span th:if="${t.assignee != null}" th:text="' | ' + ${t.assignee.username}"></span>
+            </div>
+            <div class="actions">
+                <form th:action="@{/projects/{pid}/tasks/{tid}/status(pid=${project.id},tid=${t.id})}" method="post">
+                    <input type="hidden" name="status" value="IN_PROGRESS">
+                    <button type="submit">&larr; In Progress</button>
+                </form>
+                <form th:action="@{/projects/{pid}/tasks/{tid}/delete(pid=${project.id},tid=${t.id})}" method="post">
+                    <button type="submit" class="del">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
