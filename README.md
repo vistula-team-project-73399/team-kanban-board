@@ -2,7 +2,7 @@
 
 A web application where a team keeps its projects and tasks on a Kanban board: create a project, add tasks, assign them, move them from *To do* to *Done* and discuss them in comments.
 
-**Live application:** `TODO: https://….onrender.com`
+**Live application:** https://team-kanban-board.onrender.com
 
 **How to test it:** register on the first page (any user name and email), create a board and add tasks.
 
@@ -15,7 +15,7 @@ A web application where a team keeps its projects and tasks on a Kanban board: c
 | Student ID | GitHub | Contribution |
 |---|---|---|
 | 73399 | [vistula-team-project-73399](https://github.com/vistula-team-project-73399) | Project setup, database, sign-in, Kanban board pages, first REST API, unit tests and CI ([PR #1](https://github.com/vistula-team-project-73399/team-kanban-board/pull/1)) |
-| 73687 | [73687](https://github.com/73687) | Review of PR #1; REST API: safe responses, create and edit, validation, tests; `schema.sql`, Dockerfile, documentation (PR #2) |
+| 73687 | [73687](https://github.com/73687) | Review of PR #1; REST API: safe responses, create and edit, validation, tests; `schema.sql`, Dockerfile, documentation ([PR #2](https://github.com/vistula-team-project-73399/team-kanban-board/pull/2)) |
 
 ## Features
 
